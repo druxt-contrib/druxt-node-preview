@@ -215,6 +215,19 @@ test:unit:
   # visible to a reviewer who was never going to open the job log.
   coverage: '/All files\s*\|\s*([\d.]+)/'
 
+# The same tests on the oldest Druxt release the peer ranges admit, so a range
+# can't claim a release the module no longer works with.
+test:unit:lowest:
+  extends: .node
+  stage: test
+  needs: []
+  script:
+    - specs=$(node scripts/lowest-peers.mjs)
+    - echo "Testing against $specs"
+    # shellcheck disable=SC2086
+    - npm install --no-save --no-audit --no-fund $specs
+    - npm test -- --runInBand
+
 test:build:
   extends: .node
   stage: test
