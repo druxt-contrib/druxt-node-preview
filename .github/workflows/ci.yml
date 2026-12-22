@@ -146,6 +146,29 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           directory: ./coverage
 
+  # The unit job runs on the locked Druxt release. This one runs the same tests on
+  # the oldest release the peer ranges admit, so a range can't claim a release
+  # the module no longer works with.
+  unit-lowest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: corepack enable && corepack prepare --activate
+      - run: npm ci
+      - name: Install the oldest supported Druxt
+        run: |
+          specs=$(node scripts/lowest-peers.mjs)
+          echo "Testing against $specs"
+          # shellcheck disable=SC2086
+          npm install --no-save --no-audit --no-fund $specs
+      - run: npm test -- --runInBand
+
   e2e:
     # The e2e stack needs PHP and composer for the Drupal side, and a newer
     # Node for Playwright. The module's own frozen toolchain is not involved:
