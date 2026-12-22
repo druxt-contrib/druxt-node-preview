@@ -120,5 +120,26 @@ check `active` again when it returns.
 When the editor leaves the preview, the module removes the preview data from
 the store. The next page loads the saved content.
 
+### Entities that bypass the store
+
+A `DruxtEntity` with `query.bypassCache` on fetches the saved content, even in
+a preview. Turn it off while a preview is active, in the `druxt` settings of
+the entity's wrapper component:
+
+```js
+export default {
+  druxt: {
+    query: {
+      bypassCache: ({ $store }) => !($store.state.druxtNodePreview || {}).active,
+    },
+  },
+}
+```
+
+Set it in the wrapper component, because Nuxt drops a function set in
+`druxt.entity` in `nuxt.config.js`.
+
+### The language of the data
+
 The module stores the data under the route's `langcode` meta. `DruxtEntity`
 reads it there when it has no `langcode` prop.

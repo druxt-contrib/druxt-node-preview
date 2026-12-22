@@ -34,6 +34,13 @@ script files are gone. Purge that copy. The editor's browser can hold one too.
 Clear the browser's cache for the frontend, then press Preview in Drupal
 again.
 
+### The preview shows the saved content
+
+The site turns on `query.bypassCache` for its entities, so each one fetches
+its saved copy instead of the preview's. Turn it off while a preview is
+active, as [Entities that bypass the
+store](layouts-and-theming.md#entities-that-bypass-the-store) shows.
+
 ### `The URL fragment has no preview endpoint.`
 
 The target URL has nothing after the `#`. Put `[jsonapi_node_preview_path]` or
